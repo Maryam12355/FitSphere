@@ -1,0 +1,141 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:fillViewport="true"
+    android:background="#0B1020">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="28dp">
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="FitSphere"
+            android:textColor="#FFFFFF"
+            android:textSize="32sp"
+            android:textStyle="bold"
+            android:layout_gravity="center"
+            android:layout_marginTop="20dp"/>
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="CREATE YOUR ACCOUNT"
+            android:textColor="#A99AFF"
+            android:textSize="13sp"
+            android:gravity="center"
+            android:letterSpacing="0.12"
+            android:layout_marginTop="12dp"/>
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Start Your Fitness Journey"
+            android:textColor="#FFFFFF"
+            android:textSize="25sp"
+            android:textStyle="bold"
+            android:layout_marginTop="35dp"/>
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Full Name"
+            android:textColor="#D5D8E5"
+            android:layout_marginTop="25dp"/>
+
+        <EditText
+            android:id="@+id/etName"
+            android:layout_width="match_parent"
+            android:layout_height="55dp"
+            android:hint="Enter your full name"
+            android:textColor="#FFFFFF"
+            android:textColorHint="#9299AA"
+            android:inputType="textPersonName"
+            android:singleLine="true"
+            android:padding="14dp"
+            android:backgroundTint="#7657F6"/>
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Email Address"
+            android:textColor="#D5D8E5"
+            android:layout_marginTop="17dp"/>
+
+        <EditText
+            android:id="@+id/etSignupEmail"
+            android:layout_width="match_parent"
+            android:layout_height="55dp"
+            android:hint="Enter your email"
+            android:textColor="#FFFFFF"
+            android:textColorHint="#9299AA"
+            android:inputType="textEmailAddress"
+            android:singleLine="true"
+            android:padding="14dp"
+            android:backgroundTint="#7657F6"/>
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Password"
+            android:textColor="#D5D8E5"
+            android:layout_marginTop="17dp"/>
+
+        <EditText
+            android:id="@+id/etSignupPassword"
+            android:layout_width="match_parent"
+            android:layout_height="55dp"
+            android:hint="Create password"
+            android:textColor="#FFFFFF"
+            android:textColorHint="#9299AA"
+            android:inputType="textPassword"
+            android:singleLine="true"
+            android:padding="14dp"
+            android:backgroundTint="#7657F6"/>
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Confirm Password"
+            android:textColor="#D5D8E5"
+            android:layout_marginTop="17dp"/>
+
+        <EditText
+            android:id="@+id/etConfirmPassword"
+            android:layout_width="match_parent"
+            android:layout_height="55dp"
+            android:hint="Confirm your password"
+            android:textColor="#FFFFFF"
+            android:textColorHint="#9299AA"
+            android:inputType="textPassword"
+            android:singleLine="true"
+            android:padding="14dp"
+            android:backgroundTint="#7657F6"/>
+
+        <Button
+            android:id="@+id/btnSignup"
+            android:layout_width="match_parent"
+            android:layout_height="58dp"
+            android:text="CREATE ACCOUNT"
+            android:textColor="#FFFFFF"
+            android:textStyle="bold"
+            android:backgroundTint="#7657F6"
+            android:layout_marginTop="30dp"/>
+
+        <TextView
+            android:id="@+id/tvLogin"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Already have an account?  Login"
+            android:textColor="#D5D8E5"
+            android:gravity="center"
+            android:padding="20dp"
+            android:layout_marginTop="10dp"/>
+
+    </LinearLayout>
+</ScrollView>
