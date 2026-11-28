@@ -1,6 +1,7 @@
 
 package com.example.fitsphere;
 
+import android.content.Intent;
 import android.os.Bundle;
 import android.widget.Button;
 import android.widget.EditText;
@@ -44,39 +45,41 @@ public class SignupActivity extends AppCompatActivity {
 
         btnSignup.setOnClickListener(v -> registerUser());
 
+        // Open Login Screen
         tvLogin.setOnClickListener(v -> finish());
     }
 
     private void registerUser() {
-
-        Toast.makeText(this,
-                "Button Clicked!",
-                Toast.LENGTH_SHORT).show();
 
         String name = etName.getText().toString().trim();
         String email = etEmail.getText().toString().trim();
         String password = etPassword.getText().toString().trim();
         String confirmPassword = etConfirmPassword.getText().toString().trim();
 
+        // Name Validation
         if (name.isEmpty()) {
             etName.setError("Name is required");
             etName.requestFocus();
             return;
         }
 
+        // Email Validation
         if (email.isEmpty() ||
                 !android.util.Patterns.EMAIL_ADDRESS.matcher(email).matches()) {
+
             etEmail.setError("Enter a valid email");
             etEmail.requestFocus();
             return;
         }
 
+        // Password Validation
         if (password.length() < 6) {
             etPassword.setError("Password must be at least 6 characters");
             etPassword.requestFocus();
             return;
         }
 
+        // Confirm Password Validation
         if (!password.equals(confirmPassword)) {
             etConfirmPassword.setError("Passwords do not match");
             etConfirmPassword.requestFocus();
@@ -85,6 +88,7 @@ public class SignupActivity extends AppCompatActivity {
 
         btnSignup.setEnabled(false);
 
+        // Create Firebase Account
         mAuth.createUserWithEmailAndPassword(email, password)
                 .addOnCompleteListener(task -> {
 
@@ -94,24 +98,34 @@ public class SignupActivity extends AppCompatActivity {
 
                         if (user == null) {
                             btnSignup.setEnabled(true);
+
                             Toast.makeText(this,
                                     "User not found!",
                                     Toast.LENGTH_SHORT).show();
                             return;
                         }
 
+                        // Save Name in Firebase Profile
                         UserProfileChangeRequest profile =
                                 new UserProfileChangeRequest.Builder()
                                         .setDisplayName(name)
                                         .build();
 
-                        user.updateProfile(profile);
+                        user.updateProfile(profile)
+                                .addOnFailureListener(e ->
+                                        Toast.makeText(this,
+                                                "Profile update failed: " + e.getMessage(),
+                                                Toast.LENGTH_LONG).show()
+                                );
 
+                        // Prepare Firestore Data
                         Map<String, Object> userData = new HashMap<>();
+
                         userData.put("name", name);
                         userData.put("email", email);
                         userData.put("role", "member");
 
+                        // Save Data in Firestore
                         db.collection("users")
                                 .document(user.getUid())
                                 .set(userData)
@@ -121,15 +135,30 @@ public class SignupActivity extends AppCompatActivity {
                                             "Account created successfully!",
                                             Toast.LENGTH_LONG).show();
 
+                                    // Sign Out New User
+                                    mAuth.signOut();
+
+                                    // Open Login Screen
+                                    Intent intent = new Intent(
+                                            SignupActivity.this,
+                                            LoginActivity.class
+                                    );
+
+                                    intent.addFlags(
+                                            Intent.FLAG_ACTIVITY_CLEAR_TOP |
+                                                    Intent.FLAG_ACTIVITY_NEW_TASK
+                                    );
+
+                                    startActivity(intent);
                                     finish();
+
                                 })
                                 .addOnFailureListener(e -> {
 
                                     btnSignup.setEnabled(true);
 
                                     Toast.makeText(this,
-                                            "Account created, but profile save failed: "
-                                                    + e.getMessage(),
+                                            "Firestore Error: " + e.getMessage(),
                                             Toast.LENGTH_LONG).show();
                                 });
 
