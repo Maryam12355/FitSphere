@@ -10,6 +10,10 @@
         android:theme="@style/Theme.FitSphere">
 
         <activity
+            android:name=".WorkoutActivity"
+            android:exported="false" />
+
+        <activity
             android:name=".DashboardActivity"
             android:exported="false" />
 

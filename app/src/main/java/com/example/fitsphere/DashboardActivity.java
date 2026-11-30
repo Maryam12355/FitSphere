@@ -1,6 +1,7 @@
 
 package com.example.fitsphere;
 
+import android.content.Intent;
 import android.os.Bundle;
 import android.widget.Button;
 import android.widget.Toast;
@@ -20,16 +21,23 @@ public class DashboardActivity extends AppCompatActivity {
         btnProgress = findViewById(R.id.btnProgress);
         btnAI = findViewById(R.id.btnAI);
 
-        btnWorkout.setOnClickListener(v ->
-                Toast.makeText(this, "Workout Plans Coming Soon!",
-                        Toast.LENGTH_SHORT).show());
+        // Open Workout Plans Screen
+        btnWorkout.setOnClickListener(v -> {
+            Intent intent = new Intent(
+                    DashboardActivity.this,
+                    WorkoutActivity.class
+            );
+            startActivity(intent);
+        });
 
         btnProgress.setOnClickListener(v ->
-                Toast.makeText(this, "Progress Tracking Coming Soon!",
+                Toast.makeText(this,
+                        "Progress Tracking Coming Soon!",
                         Toast.LENGTH_SHORT).show());
 
         btnAI.setOnClickListener(v ->
-                Toast.makeText(this, "AI Recommendations Coming Soon!",
+                Toast.makeText(this,
+                        "AI Recommendations Coming Soon!",
                         Toast.LENGTH_SHORT).show());
     }
 }
