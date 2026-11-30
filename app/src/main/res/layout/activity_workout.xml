@@ -9,56 +9,312 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
-        android:padding="20dp">
+        android:padding="16dp">
 
         <TextView
-            android:layout_width="wrap_content"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:text="Workout Plans"
             android:textColor="#FFFFFF"
             android:textSize="28sp"
-            android:textStyle="bold" />
-
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            android:text="Choose a workout plan for your fitness goal."
-            android:textColor="#B8B8C8"
-            android:textSize="15sp" />
+            android:textStyle="bold"
+            android:layout_marginTop="12dp"/>
 
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="28dp"
-            android:padding="18dp"
-            android:background="#202943"
-            android:text="Beginner Workout\n\nSimple exercises to build your fitness foundation.\n\n• Walking\n• Squats\n• Push-ups\n• Stretching"
-            android:textColor="#FFFFFF"
-            android:textSize="17sp"
-            android:lineSpacingExtra="5dp" />
+            android:text="Choose your exercise and build a healthier lifestyle."
+            android:textColor="#B8C2D9"
+            android:textSize="14sp"
+            android:layout_marginTop="6dp"
+            android:layout_marginBottom="20dp"/>
+
+        <!-- BEGINNER WORKOUT -->
 
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
-            android:padding="18dp"
-            android:background="#202943"
-            android:text="Weight Loss Workout\n\nExercises to support your weight loss goal.\n\n• Brisk Walking\n• Jumping Jacks\n• Cycling\n• Plank"
-            android:textColor="#FFFFFF"
-            android:textSize="17sp"
-            android:lineSpacingExtra="5dp" />
+            android:text="BEGINNER WORKOUT"
+            android:textColor="#8B9EFF"
+            android:textSize="18sp"
+            android:textStyle="bold"
+            android:layout_marginBottom="12dp"/>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:background="#17213A"
+            android:padding="12dp"
+            android:layout_marginBottom="12dp">
+
+            <ImageView
+                android:layout_width="match_parent"
+                android:layout_height="160dp"
+                android:src="@drawable/walking"
+                android:scaleType="centerCrop"
+                android:contentDescription="Walking exercise"/>
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Walking"
+                android:textColor="#FFFFFF"
+                android:textSize="19sp"
+                android:textStyle="bold"
+                android:layout_marginTop="10dp"/>
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Duration: 15 minutes | Difficulty: Easy"
+                android:textColor="#B8C2D9"
+                android:textSize="14sp"
+                android:layout_marginTop="5dp"/>
+
+            <ImageView
+                android:layout_width="match_parent"
+                android:layout_height="160dp"
+                android:src="@drawable/squats"
+                android:scaleType="centerCrop"
+                android:contentDescription="Squats exercise"
+                android:layout_marginTop="15dp"/>
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Squats"
+                android:textColor="#FFFFFF"
+                android:textSize="19sp"
+                android:textStyle="bold"
+                android:layout_marginTop="10dp"/>
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="3 Sets x 10 Reps | Difficulty: Easy"
+                android:textColor="#B8C2D9"
+                android:textSize="14sp"
+                android:layout_marginTop="5dp"/>
+
+            <ImageView
+                android:layout_width="match_parent"
+                android:layout_height="160dp"
+                android:src="@drawable/pushups"
+                android:scaleType="centerCrop"
+                android:contentDescription="Push-ups exercise"
+                android:layout_marginTop="15dp"/>
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Push-ups"
+                android:textColor="#FFFFFF"
+                android:textSize="19sp"
+                android:textStyle="bold"
+                android:layout_marginTop="10dp"/>
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="2 Sets x 8 Reps | Difficulty: Medium"
+                android:textColor="#B8C2D9"
+                android:textSize="14sp"
+                android:layout_marginTop="5dp"/>
+
+            <ImageView
+                android:layout_width="match_parent"
+                android:layout_height="160dp"
+                android:src="@drawable/stretching"
+                android:scaleType="centerCrop"
+                android:contentDescription="Stretching exercise"
+                android:layout_marginTop="15dp"/>
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Stretching"
+                android:textColor="#FFFFFF"
+                android:textSize="19sp"
+                android:textStyle="bold"
+                android:layout_marginTop="10dp"/>
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Duration: 5 minutes | Difficulty: Easy"
+                android:textColor="#B8C2D9"
+                android:textSize="14sp"
+                android:layout_marginTop="5dp"/>
+
+        </LinearLayout>
+
+        <!-- WEIGHT LOSS WORKOUT -->
 
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
-            android:padding="18dp"
-            android:background="#202943"
-            android:text="Muscle Building Workout\n\nExercises to improve strength and build muscles.\n\n• Push-ups\n• Squats\n• Lunges\n• Dumbbell Exercises"
-            android:textColor="#FFFFFF"
-            android:textSize="17sp"
-            android:lineSpacingExtra="5dp" />
+            android:text="WEIGHT LOSS WORKOUT"
+            android:textColor="#8B9EFF"
+            android:textSize="18sp"
+            android:textStyle="bold"
+            android:layout_marginTop="15dp"
+            android:layout_marginBottom="12dp"/>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:background="#17213A"
+            android:padding="12dp"
+            android:layout_marginBottom="12dp">
+
+            <ImageView
+                android:layout_width="match_parent"
+                android:layout_height="160dp"
+                android:src="@drawable/brisk_walking"
+                android:scaleType="centerCrop"
+                android:contentDescription="Brisk walking exercise"/>
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Brisk Walking"
+                android:textColor="#FFFFFF"
+                android:textSize="19sp"
+                android:textStyle="bold"
+                android:layout_marginTop="10dp"/>
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Duration: 20 minutes | Difficulty: Medium"
+                android:textColor="#B8C2D9"
+                android:textSize="14sp"
+                android:layout_marginTop="5dp"/>
+
+            <ImageView
+                android:layout_width="match_parent"
+                android:layout_height="160dp"
+                android:src="@drawable/jumping_jacks"
+                android:scaleType="centerCrop"
+                android:contentDescription="Jumping jacks exercise"
+                android:layout_marginTop="15dp"/>
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Jumping Jacks"
+                android:textColor="#FFFFFF"
+                android:textSize="19sp"
+                android:textStyle="bold"
+                android:layout_marginTop="10dp"/>
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="3 Sets x 15 Reps | Difficulty: Medium"
+                android:textColor="#B8C2D9"
+                android:textSize="14sp"
+                android:layout_marginTop="5dp"/>
+
+            <ImageView
+                android:layout_width="match_parent"
+                android:layout_height="160dp"
+                android:src="@drawable/cycling"
+                android:scaleType="centerCrop"
+                android:contentDescription="Cycling exercise"
+                android:layout_marginTop="15dp"/>
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Cycling"
+                android:textColor="#FFFFFF"
+                android:textSize="19sp"
+                android:textStyle="bold"
+                android:layout_marginTop="10dp"/>
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Duration: 20 minutes | Difficulty: Medium"
+                android:textColor="#B8C2D9"
+                android:textSize="14sp"
+                android:layout_marginTop="5dp"/>
+
+        </LinearLayout>
+
+        <!-- MUSCLE BUILDING WORKOUT -->
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="MUSCLE BUILDING WORKOUT"
+            android:textColor="#8B9EFF"
+            android:textSize="18sp"
+            android:textStyle="bold"
+            android:layout_marginTop="15dp"
+            android:layout_marginBottom="12dp"/>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:background="#17213A"
+            android:padding="12dp"
+            android:layout_marginBottom="20dp">
+
+            <ImageView
+                android:layout_width="match_parent"
+                android:layout_height="160dp"
+                android:src="@drawable/plank"
+                android:scaleType="centerCrop"
+                android:contentDescription="Plank exercise"/>
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Plank"
+                android:textColor="#FFFFFF"
+                android:textSize="19sp"
+                android:textStyle="bold"
+                android:layout_marginTop="10dp"/>
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="3 Sets x 20 Seconds | Difficulty: Hard"
+                android:textColor="#B8C2D9"
+                android:textSize="14sp"
+                android:layout_marginTop="5dp"/>
+
+            <ImageView
+                android:layout_width="match_parent"
+                android:layout_height="160dp"
+                android:src="@drawable/lunges"
+                android:scaleType="centerCrop"
+                android:contentDescription="Lunges exercise"
+                android:layout_marginTop="15dp"/>
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Lunges"
+                android:textColor="#FFFFFF"
+                android:textSize="19sp"
+                android:textStyle="bold"
+                android:layout_marginTop="10dp"/>
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="3 Sets x 10 Reps | Difficulty: Hard"
+                android:textColor="#B8C2D9"
+                android:textSize="14sp"
+                android:layout_marginTop="5dp"/>
+
+        </LinearLayout>
 
     </LinearLayout>
 
