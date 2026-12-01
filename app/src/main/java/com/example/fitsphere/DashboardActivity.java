@@ -1,9 +1,12 @@
 
 package com.example.fitsphere;
 
+import android.content.Context;
 import android.content.Intent;
+import android.content.SharedPreferences;
 import android.os.Bundle;
 import android.widget.Button;
+import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
@@ -11,6 +14,9 @@ import androidx.appcompat.app.AppCompatActivity;
 public class DashboardActivity extends AppCompatActivity {
 
     Button btnWorkout, btnProgress, btnAI;
+    TextView tvDashboardSteps;
+
+    SharedPreferences preferences;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -20,6 +26,14 @@ public class DashboardActivity extends AppCompatActivity {
         btnWorkout = findViewById(R.id.btnWorkout);
         btnProgress = findViewById(R.id.btnProgress);
         btnAI = findViewById(R.id.btnAI);
+        tvDashboardSteps = findViewById(R.id.tvDashboardSteps);
+
+        preferences = getSharedPreferences(
+                "FitSphereSteps",
+                Context.MODE_PRIVATE
+        );
+
+        loadSteps();
 
         btnWorkout.setOnClickListener(v -> {
             Intent intent = new Intent(
@@ -44,5 +58,19 @@ public class DashboardActivity extends AppCompatActivity {
                     Toast.LENGTH_SHORT
             ).show();
         });
+    }
+
+    private void loadSteps() {
+        int steps = preferences.getInt("dailySteps", 0);
+        tvDashboardSteps.setText(steps + " Steps");
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+
+        if (preferences != null && tvDashboardSteps != null) {
+            loadSteps();
+        }
     }
 }
