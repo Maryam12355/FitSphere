@@ -61,7 +61,7 @@ public class DashboardActivity extends AppCompatActivity {
     }
 
     private void loadSteps() {
-        int steps = preferences.getInt("dailySteps", 0);
+        int step = preferences.getInt("dailySteps", 0);
         tvDashboardSteps.setText(steps + " Steps");
     }
 
