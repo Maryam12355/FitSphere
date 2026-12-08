@@ -11,6 +11,8 @@ import android.hardware.SensorEventListener;
 import android.hardware.SensorManager;
 import android.os.Build;
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
 import android.os.SystemClock;
 import android.util.Log;
 import android.widget.TextView;
@@ -25,6 +27,7 @@ public class ProgressActivity extends AppCompatActivity
         implements SensorEventListener {
 
     private static final String TAG = "FitSphereSensor";
+    private static final int PERMISSION_REQUEST = 100;
 
     TextView tvSteps, tvCalories, tvWorkouts, tvGoal;
 
@@ -33,7 +36,10 @@ public class ProgressActivity extends AppCompatActivity
 
     SharedPreferences preferences;
 
+    Handler handler = new Handler(Looper.getMainLooper());
+
     boolean listenerRegistered = false;
+    boolean receivedDedicatedEvent = false;
 
     // 1 = Step Counter
     // 2 = Step Detector
@@ -50,6 +56,13 @@ public class ProgressActivity extends AppCompatActivity
 
     final float STEP_THRESHOLD = 1.0f;
     final long STEP_DELAY = 400;
+
+    Runnable fallbackRunnable = () -> {
+        if (!receivedDedicatedEvent && activeMode == 1) {
+            Log.d(TAG, "No Step Counter event. Trying fallback.");
+            startStepDetector();
+        }
+    };
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -89,7 +102,6 @@ public class ProgressActivity extends AppCompatActivity
                 Sensor.TYPE_ACCELEROMETER
         );
 
-        Log.d(TAG, "ProgressActivity created");
         Log.d(TAG, "Step Counter available: " + (stepSensor != null));
         Log.d(TAG, "Step Detector available: " + (detectorSensor != null));
         Log.d(TAG, "Accelerometer available: " + (accelerometer != null));
@@ -107,7 +119,6 @@ public class ProgressActivity extends AppCompatActivity
         String savedDate = preferences.getString("date", "");
 
         if (!today.equals(savedDate)) {
-
             preferences.edit()
                     .putString("date", today)
                     .putFloat("baseline", -1)
@@ -135,7 +146,7 @@ public class ProgressActivity extends AppCompatActivity
                     new String[]{
                             Manifest.permission.ACTIVITY_RECOGNITION
                     },
-                    100
+                    PERMISSION_REQUEST
             );
 
         } else {
@@ -149,6 +160,8 @@ public class ProgressActivity extends AppCompatActivity
             return;
         }
 
+        receivedDedicatedEvent = false;
+
         if (stepSensor != null) {
 
             activeMode = 1;
@@ -159,13 +172,17 @@ public class ProgressActivity extends AppCompatActivity
                     SensorManager.SENSOR_DELAY_NORMAL
             );
 
-            Log.d(TAG, "Step Counter registration: "
-                    + listenerRegistered);
+            Log.d(TAG, "Step Counter registration: " + listenerRegistered);
 
             if (listenerRegistered) {
-                tvSteps.setText(
-                        preferences.getInt("dailySteps", 0) + " Steps"
+
+                updateSteps(
+                        preferences.getInt("dailySteps", estimatedSteps)
                 );
+
+                handler.removeCallbacks(fallbackRunnable);
+                handler.postDelayed(fallbackRunnable, 8000);
+
                 return;
             }
         }
@@ -174,6 +191,8 @@ public class ProgressActivity extends AppCompatActivity
     }
 
     private void startStepDetector() {
+
+        handler.removeCallbacks(fallbackRunnable);
 
         if (listenerRegistered) {
             sensorManager.unregisterListener(this);
@@ -190,13 +209,10 @@ public class ProgressActivity extends AppCompatActivity
                     SensorManager.SENSOR_DELAY_NORMAL
             );
 
-            Log.d(TAG, "Step Detector registration: "
-                    + listenerRegistered);
+            Log.d(TAG, "Step Detector registration: " + listenerRegistered);
 
             if (listenerRegistered) {
-                tvSteps.setText(
-                        preferences.getInt("dailySteps", 0) + " Steps"
-                );
+                updateSteps(estimatedSteps);
                 return;
             }
         }
@@ -229,11 +245,10 @@ public class ProgressActivity extends AppCompatActivity
                 SensorManager.SENSOR_DELAY_GAME
         );
 
-        Log.d(TAG, "Accelerometer registration: "
-                + listenerRegistered);
+        Log.d(TAG, "Accelerometer registration: " + listenerRegistered);
 
         if (listenerRegistered) {
-            updateSteps(preferences.getInt("dailySteps", 0));
+            updateSteps(estimatedSteps);
         } else {
             tvSteps.setText("Unable to start sensor");
         }
@@ -244,6 +259,9 @@ public class ProgressActivity extends AppCompatActivity
 
         if (activeMode == 1 &&
                 event.sensor.getType() == Sensor.TYPE_STEP_COUNTER) {
+
+            receivedDedicatedEvent = true;
+            handler.removeCallbacks(fallbackRunnable);
 
             float totalSteps = event.values[0];
 
@@ -256,8 +274,6 @@ public class ProgressActivity extends AppCompatActivity
                 preferences.edit()
                         .putFloat("baseline", baseline)
                         .apply();
-
-                Log.d(TAG, "New baseline: " + baseline);
             }
 
             int dailySteps = Math.max(
@@ -360,8 +376,6 @@ public class ProgressActivity extends AppCompatActivity
     protected void onResume() {
         super.onResume();
 
-        Log.d(TAG, "ProgressActivity resumed");
-
         if (sensorManager != null &&
                 !listenerRegistered &&
                 (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q ||
@@ -377,7 +391,7 @@ public class ProgressActivity extends AppCompatActivity
     protected void onPause() {
         super.onPause();
 
-        Log.d(TAG, "ProgressActivity paused");
+        handler.removeCallbacks(fallbackRunnable);
 
         if (sensorManager != null) {
             sensorManager.unregisterListener(this);
@@ -397,7 +411,7 @@ public class ProgressActivity extends AppCompatActivity
                 grantResults
         );
 
-        if (requestCode == 100 &&
+        if (requestCode == PERMISSION_REQUEST &&
                 grantResults.length > 0 &&
                 grantResults[0] == PackageManager.PERMISSION_GRANTED) {
 
