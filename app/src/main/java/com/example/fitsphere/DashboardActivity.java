@@ -7,7 +7,6 @@ import android.content.SharedPreferences;
 import android.os.Bundle;
 import android.widget.Button;
 import android.widget.TextView;
-import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
 
@@ -35,6 +34,7 @@ public class DashboardActivity extends AppCompatActivity {
 
         loadSteps();
 
+        // Workout button
         btnWorkout.setOnClickListener(v -> {
             Intent intent = new Intent(
                     DashboardActivity.this,
@@ -43,6 +43,7 @@ public class DashboardActivity extends AppCompatActivity {
             startActivity(intent);
         });
 
+        // Progress button
         btnProgress.setOnClickListener(v -> {
             Intent intent = new Intent(
                     DashboardActivity.this,
@@ -51,12 +52,13 @@ public class DashboardActivity extends AppCompatActivity {
             startActivity(intent);
         });
 
+        // AI Recommendation button
         btnAI.setOnClickListener(v -> {
-            Toast.makeText(
+            Intent intent = new Intent(
                     DashboardActivity.this,
-                    "AI Recommendations Coming Soon!",
-                    Toast.LENGTH_SHORT
-            ).show();
+                    AIRecommendationActivity.class
+            );
+            startActivity(intent);
         });
     }
 
