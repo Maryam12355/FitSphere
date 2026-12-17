@@ -46,6 +46,9 @@ dependencies {
     implementation("com.google.firebase:firebase-auth")
     implementation("com.google.firebase:firebase-firestore")
 
+    // ONNX Runtime for FitSphere AI
+    implementation("com.microsoft.onnxruntime:onnxruntime-android:1.32.0")
+
     testImplementation(libs.junit)
     androidTestImplementation(libs.espresso.core)
     androidTestImplementation(libs.ext.junit)
