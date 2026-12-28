@@ -2,7 +2,7 @@
 <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#0B1020">
+    android:background="?attr/colorSurface">
 
     <LinearLayout
         android:layout_width="match_parent"
@@ -10,19 +10,42 @@
         android:orientation="vertical"
         android:padding="22dp">
 
-        <TextView
-            android:layout_width="wrap_content"
+        <!-- Header -->
+        <LinearLayout
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="FitSphere"
-            android:textColor="#FFFFFF"
-            android:textSize="30sp"
-            android:textStyle="bold" />
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <TextView
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="FitSphere"
+                android:textColor="?attr/colorOnSurface"
+                android:textSize="30sp"
+                android:textStyle="bold" />
+
+            <Button
+                android:id="@+id/btnThemeToggle"
+                android:layout_width="52dp"
+                android:layout_height="52dp"
+                android:minWidth="0dp"
+                android:minHeight="0dp"
+                android:padding="0dp"
+                android:text="☾"
+                android:textSize="25sp"
+                android:backgroundTint="?attr/colorPrimary"
+                android:textColor="#FFFFFF"
+                android:contentDescription="Change Theme" />
+
+        </LinearLayout>
 
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="Welcome to your fitness journey!"
-            android:textColor="#A99AFF"
+            android:textColor="?attr/colorOnSurfaceVariant"
             android:textSize="16sp"
             android:layout_marginTop="8dp" />
 
@@ -30,7 +53,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:text="YOUR DAILY ACTIVITY"
-            android:textColor="#FFFFFF"
+            android:textColor="?attr/colorOnSurface"
             android:textSize="18sp"
             android:textStyle="bold"
             android:layout_marginTop="30dp" />
@@ -40,19 +63,19 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:text="0 Steps"
-            android:textColor="#FFFFFF"
+            android:textColor="?attr/colorOnSurface"
             android:textSize="28sp"
             android:textStyle="bold"
             android:gravity="center"
             android:padding="25dp"
-            android:background="#202A42"
+            android:background="?attr/colorSurfaceVariant"
             android:layout_marginTop="15dp" />
 
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:text="WORKOUT PLANS"
-            android:textColor="#FFFFFF"
+            android:textColor="?attr/colorOnSurface"
             android:textSize="18sp"
             android:textStyle="bold"
             android:layout_marginTop="30dp" />
@@ -62,7 +85,7 @@
             android:layout_width="match_parent"
             android:layout_height="55dp"
             android:text="View Workout Plans"
-            android:backgroundTint="#7657F6"
+            android:backgroundTint="?attr/colorPrimary"
             android:textColor="#FFFFFF"
             android:layout_marginTop="12dp" />
 
@@ -71,7 +94,7 @@
             android:layout_width="match_parent"
             android:layout_height="55dp"
             android:text="Track My Progress"
-            android:backgroundTint="#7657F6"
+            android:backgroundTint="?attr/colorPrimary"
             android:textColor="#FFFFFF"
             android:layout_marginTop="12dp" />
 
@@ -80,9 +103,21 @@
             android:layout_width="match_parent"
             android:layout_height="55dp"
             android:text="AI Fitness Recommendations"
-            android:backgroundTint="#7657F6"
+            android:backgroundTint="?attr/colorPrimary"
             android:textColor="#FFFFFF"
             android:layout_marginTop="12dp" />
 
+        <!-- Reset Daily Activity -->
+        <Button
+            android:id="@+id/btnResetActivity"
+            android:layout_width="match_parent"
+            android:layout_height="55dp"
+            android:text="Reset Daily Activity"
+            android:backgroundTint="#DC2626"
+            android:textColor="#FFFFFF"
+            android:layout_marginTop="20dp"
+            android:layout_marginBottom="15dp" />
+
     </LinearLayout>
+
 </ScrollView>
