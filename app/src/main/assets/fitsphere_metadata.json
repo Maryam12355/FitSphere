@@ -1,0 +1,268 @@
+{
+    "input_features": [
+        "Age",
+        "Weight",
+        "Height",
+        "Daily_Steps",
+        "Duration",
+        "Goal_General Fitness",
+        "Goal_Muscle Building",
+        "Goal_Weight Loss",
+        "Level_Advanced",
+        "Level_Beginner",
+        "Level_Intermediate",
+        "Age_Group_Adult",
+        "Age_Group_Older",
+        "Age_Group_Young"
+    ],
+    "scaler_mean": [
+        38.34513888888889,
+        72.37650462962964,
+        170.0681712962963,
+        7485.113425925926,
+        25.94039351851852,
+        0.3333333333333333,
+        0.3333333333333333,
+        0.3333333333333333,
+        0.3333333333333333,
+        0.3333333333333333,
+        0.3333333333333333,
+        0.3333333333333333,
+        0.3333333333333333,
+        0.3333333333333333
+    ],
+    "scaler_scale": [
+        12.579040823380193,
+        16.251638914645365,
+        11.853469014358678,
+        4043.232712932914,
+        10.242343022272,
+        0.47140452079103173,
+        0.47140452079103173,
+        0.47140452079103173,
+        0.47140452079103173,
+        0.47140452079103173,
+        0.47140452079103173,
+        0.47140452079103173,
+        0.4714045207910317,
+        0.47140452079103173
+    ],
+    "plan_mapping": {
+        "0": {
+            "Plan_ID": "General_Fitness_Advanced_Adult_P1",
+            "Exercises": "Burpees, Pushups, Mountain Climbers"
+        },
+        "1": {
+            "Plan_ID": "General_Fitness_Advanced_Adult_P2",
+            "Exercises": "Jump Squats, Plank, Skaters"
+        },
+        "2": {
+            "Plan_ID": "General_Fitness_Advanced_Older_P1",
+            "Exercises": "Burpees, Pushups, Mountain Climbers"
+        },
+        "3": {
+            "Plan_ID": "General_Fitness_Advanced_Older_P2",
+            "Exercises": "Jump Squats, Plank, Skaters"
+        },
+        "4": {
+            "Plan_ID": "General_Fitness_Advanced_Young_P1",
+            "Exercises": "Burpees, Pushups, Mountain Climbers"
+        },
+        "5": {
+            "Plan_ID": "General_Fitness_Advanced_Young_P2",
+            "Exercises": "Jump Squats, Plank, Skaters"
+        },
+        "6": {
+            "Plan_ID": "General_Fitness_Beginner_Adult_P1",
+            "Exercises": "Walking, Cat Cow Stretch, Wall Pushups"
+        },
+        "7": {
+            "Plan_ID": "General_Fitness_Beginner_Adult_P2",
+            "Exercises": "Marching, Bird Dogs, Gentle Squats"
+        },
+        "8": {
+            "Plan_ID": "General_Fitness_Beginner_Older_P1",
+            "Exercises": "Walking, Cat Cow Stretch, Wall Pushups"
+        },
+        "9": {
+            "Plan_ID": "General_Fitness_Beginner_Older_P2",
+            "Exercises": "Marching, Bird Dogs, Gentle Squats"
+        },
+        "10": {
+            "Plan_ID": "General_Fitness_Beginner_Young_P1",
+            "Exercises": "Walking, Cat Cow Stretch, Wall Pushups"
+        },
+        "11": {
+            "Plan_ID": "General_Fitness_Beginner_Young_P2",
+            "Exercises": "Marching, Bird Dogs, Gentle Squats"
+        },
+        "12": {
+            "Plan_ID": "General_Fitness_Intermediate_Adult_P1",
+            "Exercises": "Step Ups, Lunges, Plank"
+        },
+        "13": {
+            "Plan_ID": "General_Fitness_Intermediate_Adult_P2",
+            "Exercises": "Squats, Pushups, Bird Dogs"
+        },
+        "14": {
+            "Plan_ID": "General_Fitness_Intermediate_Older_P1",
+            "Exercises": "Step Ups, Lunges, Plank"
+        },
+        "15": {
+            "Plan_ID": "General_Fitness_Intermediate_Older_P2",
+            "Exercises": "Squats, Pushups, Bird Dogs"
+        },
+        "16": {
+            "Plan_ID": "General_Fitness_Intermediate_Young_P1",
+            "Exercises": "Step Ups, Lunges, Plank"
+        },
+        "17": {
+            "Plan_ID": "General_Fitness_Intermediate_Young_P2",
+            "Exercises": "Squats, Pushups, Bird Dogs"
+        },
+        "18": {
+            "Plan_ID": "Muscle_Building_Advanced_Adult_P1",
+            "Exercises": "Pushups, Bulgarian Split Squats, Plank"
+        },
+        "19": {
+            "Plan_ID": "Muscle_Building_Advanced_Adult_P2",
+            "Exercises": "Pike Pushups, Jump Squats, Mountain Climbers"
+        },
+        "20": {
+            "Plan_ID": "Muscle_Building_Advanced_Older_P1",
+            "Exercises": "Pushups, Bulgarian Split Squats, Plank"
+        },
+        "21": {
+            "Plan_ID": "Muscle_Building_Advanced_Older_P2",
+            "Exercises": "Pike Pushups, Jump Squats, Mountain Climbers"
+        },
+        "22": {
+            "Plan_ID": "Muscle_Building_Advanced_Young_P1",
+            "Exercises": "Pushups, Bulgarian Split Squats, Plank"
+        },
+        "23": {
+            "Plan_ID": "Muscle_Building_Advanced_Young_P2",
+            "Exercises": "Pike Pushups, Jump Squats, Mountain Climbers"
+        },
+        "24": {
+            "Plan_ID": "Muscle_Building_Beginner_Adult_P1",
+            "Exercises": "Wall Pushups, Glute Bridges, Bodyweight Squats"
+        },
+        "25": {
+            "Plan_ID": "Muscle_Building_Beginner_Adult_P2",
+            "Exercises": "Knee Pushups, Bird Dogs, Glute Bridges"
+        },
+        "26": {
+            "Plan_ID": "Muscle_Building_Beginner_Older_P1",
+            "Exercises": "Wall Pushups, Glute Bridges, Bodyweight Squats"
+        },
+        "27": {
+            "Plan_ID": "Muscle_Building_Beginner_Older_P2",
+            "Exercises": "Knee Pushups, Bird Dogs, Glute Bridges"
+        },
+        "28": {
+            "Plan_ID": "Muscle_Building_Beginner_Young_P1",
+            "Exercises": "Wall Pushups, Glute Bridges, Bodyweight Squats"
+        },
+        "29": {
+            "Plan_ID": "Muscle_Building_Beginner_Young_P2",
+            "Exercises": "Knee Pushups, Bird Dogs, Glute Bridges"
+        },
+        "30": {
+            "Plan_ID": "Muscle_Building_Intermediate_Adult_P1",
+            "Exercises": "Pushups, Lunges, Squats"
+        },
+        "31": {
+            "Plan_ID": "Muscle_Building_Intermediate_Adult_P2",
+            "Exercises": "Dumbbell Rows, Reverse Lunges, Plank"
+        },
+        "32": {
+            "Plan_ID": "Muscle_Building_Intermediate_Older_P1",
+            "Exercises": "Pushups, Lunges, Squats"
+        },
+        "33": {
+            "Plan_ID": "Muscle_Building_Intermediate_Older_P2",
+            "Exercises": "Dumbbell Rows, Reverse Lunges, Plank"
+        },
+        "34": {
+            "Plan_ID": "Muscle_Building_Intermediate_Young_P1",
+            "Exercises": "Pushups, Lunges, Squats"
+        },
+        "35": {
+            "Plan_ID": "Muscle_Building_Intermediate_Young_P2",
+            "Exercises": "Dumbbell Rows, Reverse Lunges, Plank"
+        },
+        "36": {
+            "Plan_ID": "Weight_Loss_Advanced_Adult_P1",
+            "Exercises": "Burpees, Mountain Climbers, Jump Squats"
+        },
+        "37": {
+            "Plan_ID": "Weight_Loss_Advanced_Adult_P2",
+            "Exercises": "Skaters, Plank Jacks, High Knees"
+        },
+        "38": {
+            "Plan_ID": "Weight_Loss_Advanced_Older_P1",
+            "Exercises": "Burpees, Mountain Climbers, Jump Squats"
+        },
+        "39": {
+            "Plan_ID": "Weight_Loss_Advanced_Older_P2",
+            "Exercises": "Skaters, Plank Jacks, High Knees"
+        },
+        "40": {
+            "Plan_ID": "Weight_Loss_Advanced_Young_P1",
+            "Exercises": "Burpees, Mountain Climbers, Jump Squats"
+        },
+        "41": {
+            "Plan_ID": "Weight_Loss_Advanced_Young_P2",
+            "Exercises": "Skaters, Plank Jacks, High Knees"
+        },
+        "42": {
+            "Plan_ID": "Weight_Loss_Beginner_Adult_P1",
+            "Exercises": "Walking, Wall Pushups, Chair Squats"
+        },
+        "43": {
+            "Plan_ID": "Weight_Loss_Beginner_Adult_P2",
+            "Exercises": "Marching, Step Touches, Wall Pushups"
+        },
+        "44": {
+            "Plan_ID": "Weight_Loss_Beginner_Older_P1",
+            "Exercises": "Walking, Wall Pushups, Chair Squats"
+        },
+        "45": {
+            "Plan_ID": "Weight_Loss_Beginner_Older_P2",
+            "Exercises": "Marching, Step Touches, Wall Pushups"
+        },
+        "46": {
+            "Plan_ID": "Weight_Loss_Beginner_Young_P1",
+            "Exercises": "Walking, Wall Pushups, Chair Squats"
+        },
+        "47": {
+            "Plan_ID": "Weight_Loss_Beginner_Young_P2",
+            "Exercises": "Marching, Step Touches, Wall Pushups"
+        },
+        "48": {
+            "Plan_ID": "Weight_Loss_Intermediate_Adult_P1",
+            "Exercises": "Lunges, Squats, Jumping Jacks"
+        },
+        "49": {
+            "Plan_ID": "Weight_Loss_Intermediate_Adult_P2",
+            "Exercises": "High Knees, Reverse Lunges, Plank"
+        },
+        "50": {
+            "Plan_ID": "Weight_Loss_Intermediate_Older_P1",
+            "Exercises": "Lunges, Squats, Jumping Jacks"
+        },
+        "51": {
+            "Plan_ID": "Weight_Loss_Intermediate_Older_P2",
+            "Exercises": "High Knees, Reverse Lunges, Plank"
+        },
+        "52": {
+            "Plan_ID": "Weight_Loss_Intermediate_Young_P1",
+            "Exercises": "Lunges, Squats, Jumping Jacks"
+        },
+        "53": {
+            "Plan_ID": "Weight_Loss_Intermediate_Young_P2",
+            "Exercises": "High Knees, Reverse Lunges, Plank"
+        }
+    }
+}

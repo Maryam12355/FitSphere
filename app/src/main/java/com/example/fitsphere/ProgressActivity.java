@@ -11,10 +11,13 @@ import android.hardware.SensorEventListener;
 import android.hardware.SensorManager;
 import android.os.Build;
 import android.os.Bundle;
-import android.os.SystemClock;
 import android.widget.TextView;
+import android.widget.Toast;
 
+import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.app.ActivityCompat;
+import androidx.core.content.ContextCompat;
 
 import java.text.SimpleDateFormat;
 import java.util.Date;
@@ -23,27 +26,34 @@ import java.util.Locale;
 public class ProgressActivity extends AppCompatActivity
         implements SensorEventListener {
 
-    private static final int PERMISSION_REQUEST = 100;
+    private TextView tvSteps, tvCalories, tvWorkouts, tvGoal;
 
-    TextView tvSteps, tvCalories, tvWorkouts, tvGoal;
+    private SensorManager sensorManager;
+    private Sensor accelerometer, stepDetector, stepCounter;
 
-    SensorManager sensorManager;
-    Sensor stepDetector, stepCounter, accelerometer;
+    private int dailySteps = 0;
+    private int activeMode = 0;
 
-    SharedPreferences preferences;
+    private float baseline = -1;
 
-    int dailySteps = 0;
-    int activeMode = 0;
+    private float gravityX = 0;
+    private float gravityY = 0;
+    private float gravityZ = 0;
 
-    float baseline = -1;
+    private float filteredMagnitude = 0;
 
-    float gravityX, gravityY, gravityZ;
-    boolean gravityInitialized = false;
+    private boolean gravityInitialized = false;
+    private boolean aboveThreshold = false;
 
-    long lastStepTime = 0;
+    private long lastStepTime = 0;
 
-    final float STEP_THRESHOLD = 1.2f;
-    final long STEP_DELAY = 350;
+    private static final float STEP_THRESHOLD = 1.1f;
+    private static final float RESET_THRESHOLD = 0.65f;
+    private static final long STEP_DELAY = 300;
+
+    private static final int PERMISSION_REQUEST_CODE = 100;
+
+    private SharedPreferences preferences;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -55,20 +65,17 @@ public class ProgressActivity extends AppCompatActivity
         tvWorkouts = findViewById(R.id.tvWorkouts);
         tvGoal = findViewById(R.id.tvGoal);
 
-        preferences = getSharedPreferences(
-                "FitSphereSteps",
-                Context.MODE_PRIVATE
-        );
-
-        loadDailyData();
-
-        tvWorkouts.setText("0 Workouts");
-        tvGoal.setText("10,000 Steps");
-
-        updateDisplay();
-
         sensorManager = (SensorManager)
                 getSystemService(Context.SENSOR_SERVICE);
+
+        preferences = getSharedPreferences(
+                "FitSphereSteps",
+                MODE_PRIVATE
+        );
+
+        accelerometer = sensorManager.getDefaultSensor(
+                Sensor.TYPE_ACCELEROMETER
+        );
 
         stepDetector = sensorManager.getDefaultSensor(
                 Sensor.TYPE_STEP_DETECTOR
@@ -78,9 +85,8 @@ public class ProgressActivity extends AppCompatActivity
                 Sensor.TYPE_STEP_COUNTER
         );
 
-        accelerometer = sensorManager.getDefaultSensor(
-                Sensor.TYPE_ACCELEROMETER
-        );
+        loadDailyData();
+        updateDisplay();
 
         checkPermissionAndStart();
     }
@@ -88,7 +94,7 @@ public class ProgressActivity extends AppCompatActivity
     private void loadDailyData() {
 
         String today = new SimpleDateFormat(
-                "yyyy-MM-dd",
+                "yyyyMMdd",
                 Locale.getDefault()
         ).format(new Date());
 
@@ -96,76 +102,55 @@ public class ProgressActivity extends AppCompatActivity
 
         if (!today.equals(savedDate)) {
 
+            dailySteps = 0;
+            baseline = -1;
+
             preferences.edit()
                     .putString("date", today)
                     .putInt("dailySteps", 0)
                     .putInt("estimatedSteps", 0)
                     .putFloat("baseline", -1)
                     .apply();
+
+        } else {
+
+            dailySteps = preferences.getInt("dailySteps", 0);
+            baseline = preferences.getFloat("baseline", -1);
         }
-
-        dailySteps = preferences.getInt("dailySteps", 0);
-
-        baseline = preferences.getFloat("baseline", -1);
     }
 
     private void checkPermissionAndStart() {
 
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q &&
-                checkSelfPermission(
-                        Manifest.permission.ACTIVITY_RECOGNITION
-                ) != PackageManager.PERMISSION_GRANTED) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
 
-            requestPermissions(
-                    new String[]{
-                            Manifest.permission.ACTIVITY_RECOGNITION
-                    },
-                    PERMISSION_REQUEST
-            );
+            if (ContextCompat.checkSelfPermission(
+                    this,
+                    Manifest.permission.ACTIVITY_RECOGNITION
+            ) != PackageManager.PERMISSION_GRANTED) {
 
-        } else {
-            startStepTracking();
+                ActivityCompat.requestPermissions(
+                        this,
+                        new String[]{
+                                Manifest.permission.ACTIVITY_RECOGNITION
+                        },
+                        PERMISSION_REQUEST_CODE
+                );
+
+                return;
+            }
         }
+
+        startStepTracking();
     }
 
     private void startStepTracking() {
 
-        // First priority: Step Detector
-        if (stepDetector != null) {
+        sensorManager.unregisterListener(this);
+        activeMode = 0;
 
-            boolean registered = sensorManager.registerListener(
-                    this,
-                    stepDetector,
-                    SensorManager.SENSOR_DELAY_NORMAL
-            );
+        // First priority: Accelerometer
 
-            if (registered) {
-                activeMode = 1;
-                return;
-            }
-        }
-
-        // Second priority: Step Counter
-        if (stepCounter != null) {
-
-            boolean registered = sensorManager.registerListener(
-                    this,
-                    stepCounter,
-                    SensorManager.SENSOR_DELAY_NORMAL
-            );
-
-            if (registered) {
-                activeMode = 2;
-                return;
-            }
-        }
-
-        // Third priority: Accelerometer
         if (accelerometer != null) {
-
-            activeMode = 3;
-            gravityInitialized = false;
-            lastStepTime = 0;
 
             boolean registered = sensorManager.registerListener(
                     this,
@@ -173,32 +158,97 @@ public class ProgressActivity extends AppCompatActivity
                     SensorManager.SENSOR_DELAY_GAME
             );
 
-            if (!registered) {
-                activeMode = 0;
-                tvSteps.setText("Unable to start sensor");
-            }
+            if (registered) {
 
-        } else {
-            activeMode = 0;
-            tvSteps.setText("No suitable sensor available");
+                activeMode = 3;
+
+                gravityInitialized = false;
+                aboveThreshold = false;
+                filteredMagnitude = 0;
+
+                Toast.makeText(
+                        this,
+                        "Accelerometer Active - Tracking Started",
+                        Toast.LENGTH_LONG
+                ).show();
+
+                return;
+            }
         }
+
+        // Second priority: Step Detector
+
+        if (stepDetector != null) {
+
+            boolean registered = sensorManager.registerListener(
+                    this,
+                    stepDetector,
+                    SensorManager.SENSOR_DELAY_FASTEST,
+                    0
+            );
+
+            if (registered) {
+
+                activeMode = 1;
+
+                Toast.makeText(
+                        this,
+                        "Step Detector Active",
+                        Toast.LENGTH_LONG
+                ).show();
+
+                return;
+            }
+        }
+
+        // Third priority: Step Counter
+
+        if (stepCounter != null) {
+
+            boolean registered = sensorManager.registerListener(
+                    this,
+                    stepCounter,
+                    SensorManager.SENSOR_DELAY_FASTEST,
+                    0
+            );
+
+            if (registered) {
+
+                activeMode = 2;
+
+                Toast.makeText(
+                        this,
+                        "Step Counter Active",
+                        Toast.LENGTH_LONG
+                ).show();
+
+                return;
+            }
+        }
+
+        Toast.makeText(
+                this,
+                "No Step Sensor Available",
+                Toast.LENGTH_LONG
+        ).show();
     }
 
     @Override
     public void onSensorChanged(SensorEvent event) {
 
-        // Step Detector: One event means one detected step
-        if (activeMode == 1 &&
-                event.sensor.getType() == Sensor.TYPE_STEP_DETECTOR) {
+        if (event.sensor.getType() == Sensor.TYPE_ACCELEROMETER
+                && activeMode == 3) {
+
+            detectSteps(event.values);
+
+        } else if (event.sensor.getType() == Sensor.TYPE_STEP_DETECTOR
+                && activeMode == 1) {
 
             dailySteps++;
-
             saveAndUpdate();
-        }
 
-        // Step Counter: Total steps since device boot
-        else if (activeMode == 2 &&
-                event.sensor.getType() == Sensor.TYPE_STEP_COUNTER) {
+        } else if (event.sensor.getType() == Sensor.TYPE_STEP_COUNTER
+                && activeMode == 2) {
 
             float totalSteps = event.values[0];
 
@@ -213,62 +263,71 @@ public class ProgressActivity extends AppCompatActivity
 
             int newSteps = Math.max(
                     0,
-                    (int) (totalSteps - baseline)
+                    Math.round(totalSteps - baseline)
             );
 
-            dailySteps = Math.max(dailySteps, newSteps);
+            if (newSteps > dailySteps) {
 
-            saveAndUpdate();
-        }
-
-        // Accelerometer fallback
-        else if (activeMode == 3 &&
-                event.sensor.getType() == Sensor.TYPE_ACCELEROMETER) {
-
-            detectSteps(event);
+                dailySteps = newSteps;
+                saveAndUpdate();
+            }
         }
     }
 
-    private void detectSteps(SensorEvent event) {
+    private void detectSteps(float[] values) {
 
-        final float alpha = 0.8f;
+        float alpha = 0.8f;
 
         if (!gravityInitialized) {
 
-            gravityX = event.values[0];
-            gravityY = event.values[1];
-            gravityZ = event.values[2];
+            gravityX = values[0];
+            gravityY = values[1];
+            gravityZ = values[2];
 
             gravityInitialized = true;
             return;
         }
 
-        gravityX = alpha * gravityX +
-                (1 - alpha) * event.values[0];
+        gravityX = alpha * gravityX
+                + (1 - alpha) * values[0];
 
-        gravityY = alpha * gravityY +
-                (1 - alpha) * event.values[1];
+        gravityY = alpha * gravityY
+                + (1 - alpha) * values[1];
 
-        gravityZ = alpha * gravityZ +
-                (1 - alpha) * event.values[2];
+        gravityZ = alpha * gravityZ
+                + (1 - alpha) * values[2];
 
-        float x = event.values[0] - gravityX;
-        float y = event.values[1] - gravityY;
-        float z = event.values[2] - gravityZ;
+        float linearX = values[0] - gravityX;
+        float linearY = values[1] - gravityY;
+        float linearZ = values[2] - gravityZ;
 
         float magnitude = (float) Math.sqrt(
-                x * x + y * y + z * z
+                linearX * linearX
+                        + linearY * linearY
+                        + linearZ * linearZ
         );
 
-        long currentTime = SystemClock.elapsedRealtime();
+        filteredMagnitude = 0.7f * filteredMagnitude
+                + 0.3f * magnitude;
 
-        if (magnitude > STEP_THRESHOLD &&
-                currentTime - lastStepTime > STEP_DELAY) {
+        long currentTime = System.currentTimeMillis();
 
-            dailySteps++;
-            lastStepTime = currentTime;
+        if (filteredMagnitude > STEP_THRESHOLD
+                && !aboveThreshold) {
 
-            saveAndUpdate();
+            aboveThreshold = true;
+
+            if (currentTime - lastStepTime >= STEP_DELAY) {
+
+                dailySteps++;
+                lastStepTime = currentTime;
+
+                saveAndUpdate();
+            }
+        }
+
+        if (filteredMagnitude < RESET_THRESHOLD) {
+            aboveThreshold = false;
         }
     }
 
@@ -277,6 +336,7 @@ public class ProgressActivity extends AppCompatActivity
         preferences.edit()
                 .putInt("dailySteps", dailySteps)
                 .putInt("estimatedSteps", dailySteps)
+                .putFloat("baseline", baseline)
                 .apply();
 
         updateDisplay();
@@ -284,36 +344,40 @@ public class ProgressActivity extends AppCompatActivity
 
     private void updateDisplay() {
 
-        // Display steps
         tvSteps.setText(dailySteps + " Steps");
 
-        // Estimated calories
-        double calories = dailySteps * 0.04;
+        float calories = dailySteps * 0.04f;
 
         tvCalories.setText(
                 String.format(
                         Locale.getDefault(),
-                        "%.1f kcal",
+                        "%.1f Calories",
                         calories
                 )
         );
+
+        tvWorkouts.setText("0 Workouts");
+
+        if (dailySteps >= 10000) {
+            tvGoal.setText("Goal Completed!");
+        } else {
+            tvGoal.setText("10,000 Steps");
+        }
     }
 
     @Override
     public void onAccuracyChanged(Sensor sensor, int accuracy) {
-        // No action required
     }
 
     @Override
     protected void onResume() {
         super.onResume();
 
-        if (sensorManager != null &&
-                activeMode == 0 &&
-                (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q ||
-                        checkSelfPermission(
-                                Manifest.permission.ACTIVITY_RECOGNITION
-                        ) == PackageManager.PERMISSION_GRANTED)) {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q
+                || ContextCompat.checkSelfPermission(
+                this,
+                Manifest.permission.ACTIVITY_RECOGNITION
+        ) == PackageManager.PERMISSION_GRANTED) {
 
             startStepTracking();
         }
@@ -323,33 +387,27 @@ public class ProgressActivity extends AppCompatActivity
     protected void onPause() {
         super.onPause();
 
-        if (sensorManager != null) {
-            sensorManager.unregisterListener(this);
-        }
-
+        sensorManager.unregisterListener(this);
         activeMode = 0;
     }
 
     @Override
     public void onRequestPermissionsResult(
             int requestCode,
-            String[] permissions,
-            int[] grantResults) {
-
+            @NonNull String[] permissions,
+            @NonNull int[] grantResults
+    ) {
         super.onRequestPermissionsResult(
                 requestCode,
                 permissions,
                 grantResults
         );
 
-        if (requestCode == PERMISSION_REQUEST &&
-                grantResults.length > 0 &&
-                grantResults[0] == PackageManager.PERMISSION_GRANTED) {
+        if (requestCode == PERMISSION_REQUEST_CODE
+                && grantResults.length > 0
+                && grantResults[0] == PackageManager.PERMISSION_GRANTED) {
 
             startStepTracking();
-
-        } else {
-            tvSteps.setText("Activity permission required");
         }
     }
 }

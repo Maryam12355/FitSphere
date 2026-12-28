@@ -15,14 +15,16 @@ import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
 
-import ai.onnxruntime.OnnxTensor;
-import ai.onnxruntime.OrtEnvironment;
-import ai.onnxruntime.OrtSession;
+import org.json.JSONArray;
+import org.json.JSONObject;
+
+import org.tensorflow.lite.Interpreter;
 
 import java.io.ByteArrayOutputStream;
 import java.io.InputStream;
-import java.nio.FloatBuffer;
-import java.util.Collections;
+import java.nio.ByteBuffer;
+import java.nio.ByteOrder;
+import java.util.Locale;
 
 public class AIRecommendationActivity extends AppCompatActivity {
 
@@ -31,35 +33,25 @@ public class AIRecommendationActivity extends AppCompatActivity {
     private Button btnGetRecommendation;
     private TextView tvRecommendation;
 
-    private OrtEnvironment environment;
-    private OrtSession session;
+    private Interpreter tflite;
+
+    private JSONArray inputFeatures;
+    private JSONArray scalerMean;
+    private JSONArray scalerScale;
+    private JSONObject planMapping;
+
     private SharedPreferences progressPreferences;
 
     private final String[] goals = {
-            "General Fitness", "Muscle Building", "Weight Loss"
+            "General Fitness",
+            "Muscle Building",
+            "Weight Loss"
     };
 
     private final String[] levels = {
-            "Advanced", "Beginner", "Intermediate"
-    };
-
-    // LabelEncoder sorts recommendation names alphabetically.
-    private final String[] recommendations = {
-            "Advanced Full Body Workout",
-            "Advanced Strength Training",
-            "Basic Strength Training",
-            "Bodyweight Strength Training",
-            "Brisk Walking and Cycling",
-            "Controlled Strength and Mobility",
-            "Full Body Fitness Circuit",
-            "Low Impact Cardio and Walking",
-            "Mobility and Balanced Fitness",
-            "Progressive Strength Workout",
-            "Running and Cardio Intervals",
-            "Walking and Light Cardio",
-            "Walking and Stretching",
-            "Youth Cardio and Active Walking",
-            "Youth Full Body Fitness"
+            "Advanced",
+            "Beginner",
+            "Intermediate"
     };
 
     @Override
@@ -76,26 +68,29 @@ public class AIRecommendationActivity extends AppCompatActivity {
         etHeight = findViewById(R.id.etHeight);
         etDuration = findViewById(R.id.etDuration);
 
-        btnGetRecommendation = findViewById(R.id.btnGetRecommendation);
-        tvRecommendation = findViewById(R.id.tvRecommendation);
+        btnGetRecommendation =
+                findViewById(R.id.btnGetRecommendation);
+
+        tvRecommendation =
+                findViewById(R.id.tvRecommendation);
 
         progressPreferences = getSharedPreferences(
-                "FitSphereProgress", MODE_PRIVATE
+                "FitSphereProgress",
+                MODE_PRIVATE
         );
 
         setupSpinners();
         loadModel();
 
-        btnGetRecommendation.setOnClickListener(v -> generatePlan());
+        btnGetRecommendation.setOnClickListener(
+                v -> generatePlan()
+        );
     }
 
     private void setupSpinners() {
 
-        ArrayAdapter<String> goalAdapter = createAdapter(goals);
-        spinnerGoal.setAdapter(goalAdapter);
-
-        ArrayAdapter<String> levelAdapter = createAdapter(levels);
-        spinnerLevel.setAdapter(levelAdapter);
+        spinnerGoal.setAdapter(createAdapter(goals));
+        spinnerLevel.setAdapter(createAdapter(levels));
     }
 
     private ArrayAdapter<String> createAdapter(String[] items) {
@@ -105,9 +100,13 @@ public class AIRecommendationActivity extends AppCompatActivity {
                 android.R.layout.simple_spinner_item,
                 items
         ) {
+
             @Override
-            public View getView(int position, View convertView,
-                                ViewGroup parent) {
+            public View getView(
+                    int position,
+                    View convertView,
+                    ViewGroup parent
+            ) {
 
                 TextView view = (TextView) super.getView(
                         position, convertView, parent
@@ -118,9 +117,11 @@ public class AIRecommendationActivity extends AppCompatActivity {
             }
 
             @Override
-            public View getDropDownView(int position,
-                                        View convertView,
-                                        ViewGroup parent) {
+            public View getDropDownView(
+                    int position,
+                    View convertView,
+                    ViewGroup parent
+            ) {
 
                 TextView view = (TextView) super.getDropDownView(
                         position, convertView, parent
@@ -134,43 +135,66 @@ public class AIRecommendationActivity extends AppCompatActivity {
         };
     }
 
+    // Load TFLite model and metadata.
     private void loadModel() {
 
         try {
-            environment = OrtEnvironment.getEnvironment();
 
-            byte[] modelBytes;
+            byte[] modelBytes =
+                    readAsset("fitsphere_model.tflite");
 
-            try (
-                    InputStream input =
-                            getAssets().open("fitsphere_model.onnx");
+            ByteBuffer modelBuffer =
+                    ByteBuffer.allocateDirect(modelBytes.length);
 
-                    ByteArrayOutputStream buffer =
-                            new ByteArrayOutputStream()
-            ) {
+            modelBuffer.order(ByteOrder.nativeOrder());
+            modelBuffer.put(modelBytes);
+            modelBuffer.rewind();
 
-                byte[] data = new byte[4096];
-                int count;
+            Interpreter.Options options =
+                    new Interpreter.Options();
 
-                while ((count = input.read(data)) != -1) {
-                    buffer.write(data, 0, count);
-                }
+            options.setNumThreads(2);
 
-                modelBytes = buffer.toByteArray();
+            tflite = new Interpreter(modelBuffer, options);
+
+            String metadataText = new String(
+                    readAsset("fitsphere_metadata.json"),
+                    java.nio.charset.StandardCharsets.UTF_8
+            );
+
+            JSONObject metadata =
+                    new JSONObject(metadataText);
+
+            inputFeatures =
+                    metadata.getJSONArray("input_features");
+
+            scalerMean =
+                    metadata.getJSONArray("scaler_mean");
+
+            scalerScale =
+                    metadata.getJSONArray("scaler_scale");
+
+            planMapping =
+                    metadata.getJSONObject("plan_mapping");
+
+            if (inputFeatures.length() != 14
+                    || planMapping.length() != 54) {
+
+                throw new IllegalStateException(
+                        "Model metadata does not match expected dimensions."
+                );
             }
 
-            OrtSession.SessionOptions options =
-                    new OrtSession.SessionOptions();
-
-            try {
-                session = environment.createSession(modelBytes, options);
-            } finally {
-                options.close();
-            }
+            tvRecommendation.setText(
+                    "TensorFlow Lite AI Model Loaded Successfully!\n\n"
+                            + "Input Features: 14\n"
+                            + "Workout Classes: 54\n"
+                            + "Model: FitSphere Neural Network"
+            );
 
             Toast.makeText(
                     this,
-                    "Hybrid AI Model Loaded Successfully",
+                    "New FitSphere AI Loaded Successfully",
                     Toast.LENGTH_SHORT
             ).show();
 
@@ -184,84 +208,134 @@ public class AIRecommendationActivity extends AppCompatActivity {
         }
     }
 
+    private byte[] readAsset(String fileName) throws Exception {
+
+        try (
+                InputStream input = getAssets().open(fileName);
+                ByteArrayOutputStream buffer =
+                        new ByteArrayOutputStream()
+        ) {
+
+            byte[] data = new byte[4096];
+            int count;
+
+            while ((count = input.read(data)) != -1) {
+                buffer.write(data, 0, count);
+            }
+
+            return buffer.toByteArray();
+        }
+    }
+
+    // Dataset age groups.
     private String getAgeGroup(int age) {
 
-        if (age >= 13 && age <= 19) {
-            return "13-19";
-        } else if (age >= 20 && age <= 29) {
-            return "20-29";
-        } else if (age >= 30 && age <= 39) {
-            return "30-39";
-        } else if (age >= 40 && age <= 49) {
-            return "40-49";
-        } else if (age >= 50 && age <= 70) {
-            return "50+";
+        if (age >= 18 && age <= 30) {
+            return "Young";
+        }
+
+        if (age >= 31 && age <= 45) {
+            return "Adult";
+        }
+
+        if (age >= 46 && age <= 60) {
+            return "Older";
         }
 
         throw new IllegalArgumentException(
-                "Age must be between 13 and 70."
+                "Age must be between 18 and 60."
         );
     }
 
-    private int getAgeGroupCode(String ageGroup) {
+    // Prepare the exact 14 features in metadata order.
+    private float[] prepareFeatures(
+            String goal,
+            String level,
+            String ageGroup,
+            int age,
+            float weight,
+            float height,
+            int steps,
+            int duration
+    ) throws Exception {
 
-        switch (ageGroup) {
-            case "13-19":
-                return 0;
-            case "20-29":
-                return 1;
-            case "30-39":
-                return 2;
-            case "40-49":
-                return 3;
-            case "50+":
-                return 4;
-            default:
-                throw new IllegalArgumentException(
-                        "Invalid age group."
-                );
+        float[] features = new float[14];
+
+        for (int i = 0; i < inputFeatures.length(); i++) {
+
+            String featureName =
+                    inputFeatures.getString(i);
+
+            float value = 0f;
+
+            switch (featureName) {
+
+                case "Age":
+                    value = age;
+                    break;
+
+                case "Weight":
+                    value = weight;
+                    break;
+
+                case "Height":
+                    value = height;
+                    break;
+
+                case "Daily_Steps":
+                    value = steps;
+                    break;
+
+                case "Duration":
+                    value = duration;
+                    break;
+
+                default:
+
+                    if (featureName.startsWith("Goal_")) {
+
+                        value = featureName
+                                .substring(5)
+                                .equals(goal) ? 1f : 0f;
+
+                    } else if (featureName.startsWith("Level_")) {
+
+                        value = featureName
+                                .substring(6)
+                                .equals(level) ? 1f : 0f;
+
+                    } else if (featureName.startsWith("Age_Group_")) {
+
+                        value = featureName
+                                .substring(10)
+                                .equals(ageGroup) ? 1f : 0f;
+                    }
+                    break;
+            }
+
+            float mean = (float) scalerMean.getDouble(i);
+            float scale = (float) scalerScale.getDouble(i);
+
+            features[i] = (value - mean) / scale;
         }
-    }
 
-    private int getGoalCode(String goal) {
-
-        switch (goal) {
-            case "General Fitness":
-                return 0;
-            case "Muscle Building":
-                return 1;
-            case "Weight Loss":
-                return 2;
-            default:
-                throw new IllegalArgumentException("Invalid goal.");
-        }
-    }
-
-    private int getLevelCode(String level) {
-
-        switch (level) {
-            case "Advanced":
-                return 0;
-            case "Beginner":
-                return 1;
-            case "Intermediate":
-                return 2;
-            default:
-                throw new IllegalArgumentException("Invalid level.");
-        }
+        return features;
     }
 
     private void generatePlan() {
 
-        if (session == null) {
+        if (tflite == null) {
             showError("AI model is not loaded.");
             return;
         }
 
         try {
 
-            String goal = spinnerGoal.getSelectedItem().toString();
-            String level = spinnerLevel.getSelectedItem().toString();
+            String goal =
+                    spinnerGoal.getSelectedItem().toString();
+
+            String level =
+                    spinnerLevel.getSelectedItem().toString();
 
             if (etSteps.getText().toString().trim().isEmpty()
                     || etAge.getText().toString().trim().isEmpty()
@@ -269,7 +343,7 @@ public class AIRecommendationActivity extends AppCompatActivity {
                     || etHeight.getText().toString().trim().isEmpty()
                     || etDuration.getText().toString().trim().isEmpty()) {
 
-                showError("Please fill in all five numeric fields.");
+                showError("Please fill all fields.");
                 return;
             }
 
@@ -293,95 +367,76 @@ public class AIRecommendationActivity extends AppCompatActivity {
                     etDuration.getText().toString().trim()
             );
 
-            if (steps < 0 || steps > 15000
-                    || age < 13 || age > 70
-                    || weight < 25 || weight > 300
-                    || height < 100 || height > 250
-                    || duration < 10 || duration > 60) {
+            String ageGroup = getAgeGroup(age);
+
+            if (steps < 1000 || steps > 15000
+                    || weight < 45 || weight > 100
+                    || height < 150 || height > 190
+                    || duration < 15 || duration > 45
+                    || (ageGroup.equals("Older") && duration > 30)) {
 
                 showError(
-                        "Enter valid values. Age: 13-70, Steps: 0-15000, "
-                                + "Duration: 10-60 minutes."
+                        "Use the supported training ranges:\n"
+                                + "Steps: 1000-15000\n"
+                                + "Weight: 45-100 kg\n"
+                                + "Height: 150-190 cm\n"
+                                + "Duration: 15-45 minutes\n"
+                                + "Older group: maximum 30 minutes."
                 );
+
                 return;
             }
 
-            String ageGroup = getAgeGroup(age);
+            // Prepare normalized input.
+            float[] features = prepareFeatures(
+                    goal,
+                    level,
+                    ageGroup,
+                    age,
+                    weight,
+                    height,
+                    steps,
+                    duration
+            );
 
-            int goalCode = getGoalCode(goal);
-            int levelCode = getLevelCode(level);
-            int ageGroupCode = getAgeGroupCode(ageGroup);
+            float[][] input = new float[1][14];
+            input[0] = features;
 
-            // Previous activity stored from the last AI session.
+            float[][] output =
+                    new float[1][planMapping.length()];
+
+            // Run TensorFlow Lite prediction.
+            tflite.run(input, output);
+
+            // Find highest probability class.
+            int predictedClass = 0;
+            float highestProbability = output[0][0];
+
+            for (int i = 1; i < output[0].length; i++) {
+
+                if (output[0][i] > highestProbability) {
+
+                    highestProbability = output[0][i];
+                    predictedClass = i;
+                }
+            }
+
+            // Read predicted workout from JSON.
+            JSONObject selectedPlan =
+                    planMapping.getJSONObject(
+                            String.valueOf(predictedClass)
+                    );
+
+            String planId =
+                    selectedPlan.getString("Plan_ID");
+
+            String exercises =
+                    selectedPlan.getString("Exercises");
+
             int previousSteps = progressPreferences.getInt(
                     "previous_steps",
                     steps
             );
-
-            // New model expects exactly 9 inputs.
-            float[] features = {
-                    goalCode,
-                    levelCode,
-                    ageGroupCode,
-                    steps,
-                    age,
-                    weight,
-                    height,
-                    duration,
-                    previousSteps
-            };
-
-            long[] shape = {1, 9};
-
-            long predictedClass;
-
-            try (
-                    OnnxTensor tensor = OnnxTensor.createTensor(
-                            environment,
-                            FloatBuffer.wrap(features),
-                            shape
-                    );
-
-                    OrtSession.Result result = session.run(
-                            Collections.singletonMap(
-                                    "float_input",
-                                    tensor
-                            )
-                    )
-            ) {
-
-                Object output = result.get(0).getValue();
-
-                if (output instanceof long[]) {
-                    predictedClass = ((long[]) output)[0];
-
-                } else if (output instanceof long[][]) {
-                    predictedClass = ((long[][]) output)[0][0];
-
-                } else if (output instanceof int[]) {
-                    predictedClass = ((int[]) output)[0];
-
-                } else if (output instanceof int[][]) {
-                    predictedClass = ((int[][]) output)[0][0];
-
-                } else {
-                    throw new IllegalStateException(
-                            "Unsupported model output: "
-                                    + output.getClass().getName()
-                    );
-                }
-            }
-
-            if (predictedClass < 0
-                    || predictedClass >= recommendations.length) {
-
-                throw new IllegalStateException(
-                        "Invalid AI prediction: " + predictedClass
-                );
-            }
-
-            String category =
-                    recommendations[(int) predictedClass];
 
             String progressStatus;
 
@@ -394,13 +449,14 @@ public class AIRecommendationActivity extends AppCompatActivity {
             }
 
             String workoutPlan = buildWorkoutPlan(
-                    goal, level, ageGroup, duration
+                    exercises,
+                    duration
             );
 
             String resultText =
                     "YOUR FITNESS JOURNEY STARTS HERE\n\n"
                             + "AI PREDICTION\n"
-                            + category
+                            + planId.replace("_", " ")
                             + "\n\nAGE GROUP ANALYSIS\n"
                             + "Age: " + age
                             + "\nAge Group: " + ageGroup
@@ -408,7 +464,6 @@ public class AIRecommendationActivity extends AppCompatActivity {
                             + "Goal: " + goal
                             + "\nLevel: " + level
                             + "\nDaily Steps: " + steps
-                            + "\nPrevious Recorded Steps: " + previousSteps
                             + "\nWeight: " + weight + " kg"
                             + "\nHeight: " + height + " cm"
                             + "\n\nPROGRESS ANALYSIS\n"
@@ -416,12 +471,12 @@ public class AIRecommendationActivity extends AppCompatActivity {
                             + "\n\nPERSONALIZED WORKOUT PLAN\n"
                             + "Total Duration: " + duration + " minutes\n\n"
                             + workoutPlan
-                            + "\n\nExercise at a comfortable pace. "
-                            + "Stop if you feel pain, dizziness or unusual discomfort.";
+                            + "\n\nFollow a comfortable pace. "
+                            + "Stop if you feel pain, dizziness "
+                            + "or unusual discomfort.";
 
             tvRecommendation.setText(resultText);
 
-            // Save current steps for the next AI recommendation.
             progressPreferences.edit()
                     .putInt("previous_steps", steps)
                     .apply();
@@ -444,103 +499,47 @@ public class AIRecommendationActivity extends AppCompatActivity {
         }
     }
 
+    // Display exercises selected by the trained model.
     private String buildWorkoutPlan(
-            String goal,
-            String level,
-            String ageGroup,
+            String exercises,
             int totalMinutes
     ) {
 
         StringBuilder plan = new StringBuilder();
 
+        String[] exerciseList = exercises.split(",");
+
         int warmup = Math.max(2, totalMinutes / 6);
         int cooldown = Math.max(2, totalMinutes / 6);
 
         int remaining = totalMinutes - warmup - cooldown;
-        int each = remaining / 3;
-        int extra = remaining % 3;
+
+        int each = remaining / exerciseList.length;
+        int extra = remaining % exerciseList.length;
 
         plan.append("1. Warm-up\n");
         plan.append("Gentle marching and arm circles\n");
-        plan.append("Duration: ").append(warmup).append(" minutes\n\n");
+        plan.append("Duration: ")
+                .append(warmup)
+                .append(" minutes\n\n");
 
-        String exercise1;
-        String exercise2;
-        String exercise3;
-
-        if (ageGroup.equals("13-19")) {
-
-            exercise1 = "Brisk Walking";
-            exercise2 = "Bodyweight Squats";
-            exercise3 = "Light Full Body Movements";
-
-        } else if (ageGroup.equals("40-49")
-                || ageGroup.equals("50+")) {
-
-            exercise1 = "Comfortable Walking";
-            exercise2 = "Chair Squats";
-            exercise3 = "Gentle Mobility Exercises";
-
-        } else if (goal.equals("Weight Loss")) {
-
-            exercise1 = "Brisk Walking";
-            exercise2 = "Low-impact Marching";
-            exercise3 = "Controlled Bodyweight Squats";
-
-        } else if (goal.equals("Muscle Building")) {
-
-            exercise1 = "Bodyweight Squats";
-            exercise2 = "Wall or Knee Push-ups";
-            exercise3 = "Glute Bridges";
-
-        } else {
-
-            exercise1 = "Brisk Walking";
-            exercise2 = "Controlled Squats";
-            exercise3 = "Wall Push-ups";
-        }
-
-        String[] exercises = {
-                exercise1, exercise2, exercise3
-        };
-
-        for (int i = 0; i < exercises.length; i++) {
+        for (int i = 0; i < exerciseList.length; i++) {
 
             int minutes = each + (i < extra ? 1 : 0);
 
             plan.append(i + 2)
                     .append(". ")
-                    .append(exercises[i])
+                    .append(exerciseList[i].trim())
                     .append("\nDuration: ")
                     .append(minutes)
-                    .append(" minutes\n");
-
-            if (ageGroup.equals("13-19")
-                    || ageGroup.equals("50+")) {
-
-                plan.append(
-                        "Use controlled movements and comfortable intensity.\n\n"
-                );
-
-            } else if (goal.equals("Muscle Building")) {
-
-                plan.append("Suggested sets: ")
-                        .append(level.equals("Beginner") ? "2" : "3")
-                        .append(" | Reps: ")
-                        .append(level.equals("Advanced") ? "12" : "8-10")
-                        .append("\n\n");
-
-            } else {
-
-                plan.append(
-                        "Maintain a comfortable and steady pace.\n\n"
-                );
-            }
+                    .append(" minutes\n\n");
         }
 
-        plan.append("5. Cool-down\n");
+        plan.append("Cool-down\n");
         plan.append("Gentle stretching and breathing\n");
-        plan.append("Duration: ").append(cooldown).append(" minutes");
+        plan.append("Duration: ")
+                .append(cooldown)
+                .append(" minutes");
 
         return plan.toString();
     }
@@ -557,13 +556,11 @@ public class AIRecommendationActivity extends AppCompatActivity {
     @Override
     protected void onDestroy() {
 
-        super.onDestroy();
-
-        if (session != null) {
-            try {
-                session.close();
-            } catch (Exception ignored) {
-            }
+        if (tflite != null) {
+            tflite.close();
+            tflite = null;
         }
+
+        super.onDestroy();
     }
 }
